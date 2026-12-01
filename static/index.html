@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0B132B">
+  <title>MobMic — Mobile Audio Transmitter</title>
+  <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Studio Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="11" rx="3"></rect>
+            <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
+            <line x1="12" y1="18" x2="12" y2="22"></line>
+            <line x1="8" y1="22" x2="16" y2="22"></line>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <span class="brand-name">MobMic</span>
+          <span class="brand-sub">AUDIO BRIDGE</span>
+        </div>
+      </div>
+
+      <div class="status-badge" id="statusBadge" role="status" aria-live="polite">
+        <span class="status-dot"></span>
+        <span class="status-text" id="statusText">Standby</span>
+      </div>
+    </header>
+
+    <!-- Inline Error / Notice Banner -->
+    <div class="alert-banner" id="alertBanner" hidden>
+      <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span class="alert-msg" id="alertMsg"></span>
+      <button class="alert-close" id="alertClose" type="button" aria-label="Dismiss alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Main Console -->
+    <main class="console">
+      <!-- Transmit Button Stage -->
+      <section class="transmit-stage">
+        <div class="mic-ring-wrap">
+          <div class="pulse-ring" id="pulseRing"></div>
+          <button class="mic-button" id="micBtn" type="button" aria-label="Toggle Microphone Transmission">
+            <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="2" width="6" height="11" rx="3"></rect>
+              <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
+              <line x1="12" y1="18" x2="12" y2="22"></line>
+              <line x1="8" y1="22" x2="16" y2="22"></line>
+            </svg>
+          </button>
+        </div>
+
+        <p class="mic-label" id="micLabel">Tap to Transmit</p>
+
+        <div class="telemetry-row">
+          <span class="telemetry-chip">48 kHz · 16-bit PCM</span>
+          <span class="telemetry-chip telemetry-rtt" id="latencyPill" hidden>
+            RTT <strong id="latencyVal">0 ms</strong>
+          </span>
+        </div>
+      </section>
+
+      <!-- Precision Level Meter -->
+      <section class="panel meter-panel" aria-label="Input Signal Level">
+        <div class="panel-head">
+          <span class="panel-label">INPUT LEVEL</span>
+          <span class="meter-db" id="meterDb">-inf dB</span>
+        </div>
+        <div class="vu-track">
+          <div class="vu-fill" id="vuFill"></div>
+        </div>
+        <div class="vu-scale" aria-hidden="true">
+          <span>-48</span>
+          <span>-24</span>
+          <span>-12</span>
+          <span>-6</span>
+          <span>0 dB</span>
+        </div>
+      </section>
+
+      <!-- Quick Controls -->
+      <div class="action-grid">
+        <button class="action-btn" id="muteBtn" type="button" disabled>
+          <span class="action-svg" id="muteIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </span>
+          <span class="action-label" id="muteLabel">Mute</span>
+        </button>
+
+        <button class="action-btn" id="wakeLockBtn" type="button">
+          <span class="action-svg" id="wakeLockIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+          </span>
+          <span class="action-label" id="wakeLockLabel">Awake: ON</span>
+        </button>
+      </div>
+
+      <!-- Voice DSP Effects Panel -->
+      <section class="panel fx-panel">
+        <div class="panel-head">
+          <span class="panel-label">DSP VOICE PROFILE</span>
+          <span class="panel-meta" id="activeFxLabel">Clean</span>
+        </div>
+        <div class="fx-grid" id="fxGrid">
+          <button class="fx-btn active" type="button" data-fx="normal" data-label="Clean">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12h3l2-6 4 12 3-8 2 2h6"></path>
+            </svg>
+            <span>Clean</span>
+          </button>
+          <button class="fx-btn" type="button" data-fx="robot" data-label="Robot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="8" width="16" height="12" rx="2"></rect>
+              <path d="M12 2v6"></path>
+              <circle cx="9" cy="13" r="1"></circle>
+              <circle cx="15" cy="13" r="1"></circle>
+              <path d="M9 17h6"></path>
+            </svg>
+            <span>Robot</span>
+          </button>
+          <button class="fx-btn" type="button" data-fx="deep" data-label="Deep">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v18"></path>
+              <path d="M6 8v8"></path>
+              <path d="M18 8v8"></path>
+              <path d="M2 11v2"></path>
+              <path d="M22 11v2"></path>
+            </svg>
+            <span>Deep</span>
+          </button>
+          <button class="fx-btn" type="button" data-fx="radio" data-label="Radio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path>
+              <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path>
+              <circle cx="12" cy="12" r="2"></circle>
+              <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path>
+              <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path>
+            </svg>
+            <span>Radio</span>
+          </button>
+          <button class="fx-btn" type="button" data-fx="echo" data-label="Echo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <circle cx="12" cy="12" r="7"></circle>
+              <circle cx="12" cy="12" r="10"></circle>
+            </svg>
+            <span>Echo</span>
+          </button>
+          <button class="fx-btn" type="button" data-fx="alien" data-label="Modulate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12c2-6 5-6 7 0s5 6 7 0 4-6 6 0"></path>
+            </svg>
+            <span>Modulate</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Input Processing Panel -->
+      <section class="panel settings-panel">
+        <div class="slider-group">
+          <div class="panel-head">
+            <span class="panel-label">INPUT GAIN</span>
+            <span class="slider-val" id="gainVal">1.0x</span>
+          </div>
+          <input type="range" id="gainSlider" min="0.5" max="3.0" step="0.1" value="1.0" aria-label="Input Gain">
+        </div>
+
+        <div class="toggle-group">
+          <label class="toggle-row">
+            <span>Noise Suppression</span>
+            <input type="checkbox" id="noiseSuppr" checked>
+            <span class="toggle-switch"></span>
+          </label>
+          <label class="toggle-row">
+            <span>Echo Cancellation</span>
+            <input type="checkbox" id="echoCancel" checked>
+            <span class="toggle-switch"></span>
+          </label>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>Encrypted Local Audio Bridge</span>
+      <span class="footer-sep">·</span>
+      <span>Windows Workstation</span>
+    </footer>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

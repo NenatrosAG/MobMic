@@ -1,0 +1,29 @@
+# Python cache & environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Generated runtime certificates & local icons
+certs/
+*.crt
+*.key
+*.pem
+*.ico
+
+# Downloaded third-party driver installers
+tools/
+
+# Build & packaging artifacts
+build/
+dist/
+*.spec
+*.log
+
+# IDE & OS metadata
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
